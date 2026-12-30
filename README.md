@@ -1,0 +1,76 @@
+# (kor) METAL GEAR SOLID V: THE PHANTOM PAIN
+
+METAL GEAR SOLID V: THE PHANTOM PAIN(메탈기어 솔리드 V: 더 팬텀 페인, Steam) 비공식 한국어 패치입니다. 컷신과 무전, 카세트테이프, 병사 대화의 자막과 메뉴, 임무, 도움말, 무기와 장비 설명을 번역했습니다(고유 문장: 자막 14,295개, 메뉴 12,355개).
+
+**[패치 내려받기 (v1.0)](MGSV_TPP_Korean_Patch_v1.0.zip)** (열린 화면에서 "Download raw file"을 누르세요)
+
+<!--IMAGES-->
+
+## 설치
+1. 게임을 종료합니다.
+2. Steam 라이브러리에서 게임 우클릭 > 관리 > "로컬 파일 탐색"으로 게임 폴더(`MGS_TPP`)를 열고, 그곳에 압축을 풉니다.
+3. `MGSV_TPP_Korean_Patch.exe`를 실행하고 "한국어 패치 설치"를 누릅니다.
+
+   ![한국어 패치 설치 프로그램](images/installer.png)
+
+   "Windows의 PC 보호" 창이 뜨면 "추가 정보 > 실행"을 누릅니다. 서명이 없는 프로그램이라 나오는 경고입니다.
+4. Steam에서 게임을 실행합니다. 게임 언어가 영어나 일본어일 때 한국어로 나옵니다. 음성은 고른 그대로입니다.
+
+## 온라인 기능
+이 패치는 게임 파일(`.dat`)을 고칩니다. 실행 파일은 고치지 않습니다. 이 게임은 켤 때마다 코나미 서버에 접속하므로, 고친 파일을 쓴 상태로 접속하게 됩니다. FOB나 METAL GEAR ONLINE에서 문제가 생기지 않는다고 보장할 수 없습니다. 걱정된다면 온라인으로 즐기기 전에 원본으로 복원하세요.
+
+## exe가 걱정된다면
+소스는 [`tools/Installer.cs`](tools/Installer.cs) 파일 하나이고, 배포한 exe가 그 소스에서 나왔는지 직접 확인할 수 있습니다.
+
+| 코드 | 하는 일 |
+|---|---|
+| `Find()` | 압축을 푼 위치와 Steam 라이브러리에서 게임 폴더를 찾음 (레지스트리는 Steam 설치 경로를 **읽기만** 함) |
+| `Install()` | `master` 폴더의 `data1.dat`, `0/00.dat`, `chunk0`, `chunk2`, `chunk3`, `chunk4.dat` 끝에 한국어 자료를 덧붙이고 맨 앞 목차를 고침 |
+| `Restore()` | 목차를 되돌리고 덧붙인 부분을 잘라내 설치하기 전 상태로 만듦 |
+
+- 목차와 고칠 항목의 SHA-1을 확인하고, 하나라도 맞지 않으면 아무것도 바꾸지 않습니다. 되돌리는 데 필요한 내용은 게임 폴더의 `KoreanPatch_undo.bin`에 적어 둡니다.
+- 인터넷 접속, 레지스트리 쓰기, 시작 프로그램 등록, 관리자 권한 요구가 없습니다.
+- 게임 폴더에만 씁니다. 예외로, 명령줄(`/install`, `/restore`)로 실행해 실패하면 임시 폴더에 `mgsv_ko_error.txt`를 남깁니다.
+
+### 받은 파일 확인하기
+| 파일 | MD5 | SHA-256 |
+|---|---|---|
+| `MGSV_TPP_Korean_Patch_v1.0.zip` | <!--zip:md5-->`e11842081e87990e800f45cbb31db701`<!--/--> | <!--zip:sha256-->`7798168fd2cb8abc1b0c4fb8006548dae34969bb9eccaa7a1985fa30441f4b19`<!--/--> |
+| `MGSV_TPP_Korean_Patch.exe` | <!--exe:md5-->`5fe60a4ec1f990dce3e296b27a3dca9b`<!--/--> | <!--exe:sha256-->`00adb733b6aa4920e47fe5c07a2345251bcc8bd07f0764f3fef57c75d30da1f5`<!--/--> |
+| `work/payload.bin` | <!--payload:md5-->`7686f7f2119a42a455627a4d889434b0`<!--/--> | <!--payload:sha256-->`9a4b85acb64ceabd0a9720afe400db68a19b394cf40cf53d85501955528a9272`<!--/--> |
+
+### 직접 컴파일해서 비교하기
+저장소를 내려받아 `compile.bat`을 실행하면 Windows에 들어 있는 C# 컴파일러로 `build\MGSV_TPP_Korean_Patch.exe`를 만들고 해시를 보여 줍니다. 빌드 시각과 모듈 ID를 고정하므로 같은 컴파일러라면 값이 같습니다. 컴파일러 버전이 다르면 값은 다를 수 있지만 기능은 같습니다.
+
+## 제거
+설치기에서 "원본으로 복원"을 누릅니다. 세이브 파일은 건드리지 않습니다.
+
+## 알아두기
+- 2026년 12월 현재 Steam판(1.15)에서 만들었습니다. 파일이 다른 버전에는 설치되지 않습니다.
+- 설치하면 게임 용량이 약 24MB 늘어납니다.
+- 게임 화면에서는 일본어 설정의 메뉴 글과 인용문에 한글이 나오는 것까지 확인했습니다. 자막과 영어 설정은 아직 게임에서 확인하지 못했습니다.
+- 제작진 이름, 노래 제목, 총기와 장비의 제품명, 엠블럼에 새기는 글자, 그림 속 글자, 음성은 원래 그대로입니다.
+- 이름처럼 변하는 말 뒤의 조사는 "은(는)", "(으)로"로 나올 수 있습니다.
+- 번역과 교차 검토는 Claude로 했으며 사람이 전체를 감수하지는 않았습니다.
+
+## 저장소 구성
+- `GLOSSARY.md`: 용어집, 인물별 말투, 번역 지침
+- `work/`: 번역문(`ko.tsv`, `ko_jaonly.tsv`), 음성 이름(`names.txt`), 설치기에 넣는 데이터(`payload.bin`). 원문은 올리지 않습니다.
+- `tr/`: 번역자와 검토자에게 준 지시(`AGENT.md`, `REVIEW.md`)
+- `tools/`: 추출, 빌드, 검수 도구와 설치기 소스
+- `compile.bat`: exe를 직접 컴파일
+- [`PROMPTS.md`](PROMPTS.md): 만든 방법과 다시 만드는 방법
+
+## 글꼴과 권리
+한글은 Noto Sans KR입니다([SIL Open Font License 1.1](NOTO_LICENSE.txt)). 굵기와 크기는 게임의 영문 글꼴에 맞췄습니다. 게임의 원래 글자는 사용자의 게임 파일에 있는 것을 그대로 쓰며 이 패치에 들어 있지 않습니다. 게임 원본 파일도 들어 있지 않으므로 정품 게임이 필요합니다. METAL GEAR SOLID는 소유자의 상표이며 이 패치와 관련이 없습니다.
+
+## 한국어 패치 목록
+- [Field of Glory II (필드 오브 글로리 2)](https://github.com/moonhosang/kor-Field-of-Glory-2)
+- [Field of Glory II: Medieval (필드 오브 글로리 2: 미디블)](https://github.com/moonhosang/kor-Field-of-Glory-2-Medieval)
+- [Sengoku Jidai (전국시대 - 필드 오브 글로리)](https://github.com/moonhosang/kor-Sengoku-Jidai)
+- [Sonic Adventure DX (소닉 어드벤처 DX)](https://github.com/moonhosang/kor-Sonic-Adventure-DX)
+- [Super Mega Baseball 4 (슈퍼 메가 베이스볼 4)](https://github.com/moonhosang/kor-Super-Mega-Baseball-4)
+- [Wizardry 8 (위저드리 8)](https://github.com/moonhosang/kor-Wizardry-8)
+- [Stranger of Sword City (스트레인저 오브 소드 시티)](https://github.com/moonhosang/kor-Stranger-of-Sword-City)
+- [Mordheim: City of the Damned (모드하임: 저주받은 자들의 도시)](https://github.com/moonhosang/kor-Mordheim)
+- [METAL GEAR SOLID V: THE PHANTOM PAIN (메탈기어 솔리드 V: 더 팬텀 페인)](https://github.com/moonhosang/kor-Metal-Gear-Solid-V)

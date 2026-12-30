@@ -1,0 +1,12 @@
+# 게임 원본 파일과 원문은 올리지 않습니다
+/backup/
+/build/
+/work/*
+!/work/ko.tsv
+!/work/ko_jaonly.tsv
+!/work/names.txt
+!/work/payload.bin
+/tr/*
+!/tr/AGENT.md
+!/tr/REVIEW.md
+__pycache__/
