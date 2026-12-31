@@ -4,7 +4,11 @@ METAL GEAR SOLID V: THE PHANTOM PAIN(메탈기어 솔리드 V: 더 팬텀 페인
 
 **[패치 내려받기 (v1.0)](MGSV_TPP_Korean_Patch_v1.0.zip)** (열린 화면에서 "Download raw file"을 누르세요)
 
-<!--IMAGES-->
+![한국어 제목 화면](images/title.jpg)
+![컷신 자막](images/subtitle.jpg)
+![여는 인용문](images/quote.jpg)
+![장소 자막](images/outerheaven.jpg)
+![설정 메뉴](images/settings.jpg)
 
 ## 설치
 1. 게임을 종료합니다.
@@ -15,6 +19,9 @@ METAL GEAR SOLID V: THE PHANTOM PAIN(메탈기어 솔리드 V: 더 팬텀 페인
 
    "Windows의 PC 보호" 창이 뜨면 "추가 정보 > 실행"을 누릅니다. 서명이 없는 프로그램이라 나오는 경고입니다.
 4. Steam에서 게임을 실행합니다. 게임 언어가 영어나 일본어일 때 한국어로 나옵니다. 음성은 고른 그대로입니다.
+5. **자막을 켭니다.** 게임의 `설정 > 표시 설정 > 자막 표시`를 **"있음"**으로 두세요. "없음"이면 자막이 나오지 않고, "외국어만"이면 일부 대사만 나옵니다.
+
+   ![설정 > 표시 설정 > 자막 표시](images/subtitle_option.jpg)
 
 ## 온라인 기능
 이 패치는 게임 파일(`.dat`)을 고칩니다. 실행 파일은 고치지 않습니다. 이 게임은 켤 때마다 코나미 서버에 접속하므로, 고친 파일을 쓴 상태로 접속하게 됩니다. FOB나 METAL GEAR ONLINE에서 문제가 생기지 않는다고 보장할 수 없습니다. 걱정된다면 온라인으로 즐기기 전에 원본으로 복원하세요.
@@ -35,7 +42,7 @@ METAL GEAR SOLID V: THE PHANTOM PAIN(메탈기어 솔리드 V: 더 팬텀 페인
 ### 받은 파일 확인하기
 | 파일 | MD5 | SHA-256 |
 |---|---|---|
-| `MGSV_TPP_Korean_Patch_v1.0.zip` | <!--zip:md5-->`e11842081e87990e800f45cbb31db701`<!--/--> | <!--zip:sha256-->`7798168fd2cb8abc1b0c4fb8006548dae34969bb9eccaa7a1985fa30441f4b19`<!--/--> |
+| `MGSV_TPP_Korean_Patch_v1.0.zip` | <!--zip:md5-->`b7bce4daa6ed52d77751f7eff8770791`<!--/--> | <!--zip:sha256-->`cb7aa86e7852ba27acc5b6f866e61da78c18ff4f9546533a55cd4b1d76c7ee1a`<!--/--> |
 | `MGSV_TPP_Korean_Patch.exe` | <!--exe:md5-->`5fe60a4ec1f990dce3e296b27a3dca9b`<!--/--> | <!--exe:sha256-->`00adb733b6aa4920e47fe5c07a2345251bcc8bd07f0764f3fef57c75d30da1f5`<!--/--> |
 | `work/payload.bin` | <!--payload:md5-->`7686f7f2119a42a455627a4d889434b0`<!--/--> | <!--payload:sha256-->`9a4b85acb64ceabd0a9720afe400db68a19b394cf40cf53d85501955528a9272`<!--/--> |
 
@@ -48,7 +55,7 @@ METAL GEAR SOLID V: THE PHANTOM PAIN(메탈기어 솔리드 V: 더 팬텀 페인
 ## 알아두기
 - 2026년 12월 현재 Steam판(1.15)에서 만들었습니다. 파일이 다른 버전에는 설치되지 않습니다.
 - 설치하면 게임 용량이 약 24MB 늘어납니다.
-- 게임 화면에서는 일본어 설정의 메뉴 글과 인용문에 한글이 나오는 것까지 확인했습니다. 자막과 영어 설정은 아직 게임에서 확인하지 못했습니다.
+- 게임에서는 일본어 설정으로 제목 화면, 설정 메뉴, 여는 영상과 병원 첫 장면의 자막까지 확인했습니다. **영어 설정과 그 뒤의 미션, 무전, 카세트테이프, 마더 베이스는 아직 게임에서 확인하지 못했습니다.** 잘리거나 어색한 글자는 Issues에 스크린샷으로 알려 주세요.
 - 제작진 이름, 노래 제목, 총기와 장비의 제품명, 엠블럼에 새기는 글자, 그림 속 글자, 음성은 원래 그대로입니다.
 - 이름처럼 변하는 말 뒤의 조사는 "은(는)", "(으)로"로 나올 수 있습니다.
 - 번역과 교차 검토는 Claude로 했으며 사람이 전체를 감수하지는 않았습니다.
