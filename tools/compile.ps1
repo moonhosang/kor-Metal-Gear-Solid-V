@@ -1,5 +1,5 @@
 # Compiles tools\Installer.cs + work\payload.bin into build\MGSV_TPP_Korean_Patch.exe with the C# compiler that ships with Windows.
-# The compiler stamps each build with the time and a random module ID. Both are set to fixed values so the same source gives the same hash.
+# The compiler stamps each build with the time, a random module ID and a random <PrivateImplementationDetails>{GUID} name. All three are set to fixed values so the same source gives the same hash.
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -14,6 +14,9 @@ $id=$l1.GetString([Reflection.Assembly]::Load($b).ManifestModule.ModuleVersionId
 $p=$s.IndexOf($id,[StringComparison]::Ordinal)
 if($p -lt 0 -or $s.IndexOf($id,$p+1,[StringComparison]::Ordinal) -ge 0){ throw 'module ID not found exactly once' }
 $l1.GetBytes('MgsvTppKorean__1').CopyTo($b,$p)
+$m=[regex]::Matches($s,'<PrivateImplementationDetails>(\{[0-9A-F-]{36}\})')
+if($m.Count -ne 1){ throw 'PrivateImplementationDetails GUID not found exactly once' }
+$l1.GetBytes('{10632D5F-0644-47E0-940F-06A1DA1D151F}').CopyTo($b,$m[0].Groups[1].Index)
 [IO.File]::WriteAllBytes($out,$b)
 "csc     $((Get-Item $csc).VersionInfo.FileVersion)"
 "MD5     $((Get-FileHash $out -Algorithm MD5).Hash.ToLower())"
