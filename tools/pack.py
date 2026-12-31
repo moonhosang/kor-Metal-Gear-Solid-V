@@ -39,7 +39,7 @@ if __name__ == '__main__':
         new = pickle.load(open('build/' + n.replace('/', '_') + '.new.pkl', 'rb')); q = fox.Qar(build.G + n); q.f.seek(0, 2); size = q.f.tell(); hl = 32 + 8 * q.n; q.f.seek(0); hd = q.f.read(hl); e = n.encode()
         raw += struct.pack('<I', len(e)) + e + struct.pack('<qI', size, hl) + hashlib.sha1(hd).digest() + struct.pack('<I', len(new)); t = 0
         for i, d in sorted(new.items()):
-            h = q.head(i); a = q.data(h); ops = delta(a, d); assert apply(a, ops, P) == d; assert h['enc'] == 0
+            h = q.head(i); a = q.data(h); ops = delta(a, d); assert apply(a, ops, P) == d; assert h['enc'] in (0, 0xE3F8EFE6)
             raw += struct.pack('<IQI', i, h['hash'], h['u'] != h['c']) + hashlib.sha1(a).digest() + hashlib.sha1(d).digest() + struct.pack('<I', len(ops)) + b''.join(struct.pack('<3I', len(l), j, c) for l, j, c in ops) + b''.join(l for l, _, _ in ops); t += sum(len(l) for l, _, _ in ops)
         print(n, len(new), '새 바이트', t, flush=True)
     assert P == pool; z = zlib.compressobj(9, zlib.DEFLATED, -15); z = z.compress(raw) + z.flush(); open('work/payload.bin', 'wb').write(z); print('payload', len(z) // 1024, 'KB, 펼치면', len(raw) // 1024, 'KB')

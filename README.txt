@@ -1,4 +1,4 @@
-﻿METAL GEAR SOLID V: THE PHANTOM PAIN 한국어 패치 1.0 (비공식 팬 번역, Steam판 1.15)
+﻿METAL GEAR SOLID V: THE PHANTOM PAIN 한국어 패치 1.1 (비공식 팬 번역, Steam판 1.15)
 
 [설치]
 1. 게임을 종료합니다.

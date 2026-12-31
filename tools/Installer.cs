@@ -16,14 +16,14 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("MGSV TPP Korean Patch")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 class Patch
 {
     const string UndoFile = "KoreanPatch_undo.bin";                // 설치 전 목차와 파일 길이. 복원할 때 필요
     readonly string game; readonly Action<string, int> log;
     class Op { public int New, Pos, Len; }                         // 새 바이트 New개 다음에, 원본(또는 앞서 나온 새 바이트 모음) Pos에서 Len개 복사
-    class Item { public int Index; public ulong Id; public bool Zip; public byte[] Src, Dst, Lit; public Op[] Ops; }
+    class Item { public int Index; public ulong Id; public bool Zip; public byte[] Src, Dst, Lit, Key; public Op[] Ops; }     // Key: 스크립트처럼 한 번 더 암호화된 항목의 머리(표시 4바이트 + 열쇠 4바이트)
     class Dat { public string Path; public long Size; public int Head; public byte[] Sha; public Item[] Items; }
     class Undo { public string Path; public long Size, NewSize; public byte[] Head; }
     public Patch(string g, Action<string, int> l) { game = g; log = l; }
@@ -82,15 +82,23 @@ class Patch
         var k = new byte[88]; for (int b = 0; b < 11; b++) { int x = 2 * (int)((lo + (uint)(8 * b / 11)) % 4); BitConverter.GetBytes(T1[x]).CopyTo(k, 8 * b); BitConverter.GetBytes(T1[x + 1]).CopyTo(k, 8 * b + 4); }
         for (int i = 0; i < d.Length; i++) d[i] ^= k[i % 88];
     }
+    // 스크립트(.lua) 항목의 두 번째 XOR. 열쇠는 항목 머리에 들어 있고, 다시 넣을 때도 같은 열쇠를 쓴다
+    static void Script(byte[] d, int from, uint key)
+    {
+        uint k = key | ((key ^ 25974) & 0xFFFF) << 16; unchecked { for (int i = from; i + 4 <= d.Length; i += 4) { BitConverter.GetBytes(U(d, i) ^ k).CopyTo(d, i); k = 278 * key + 48828125 * k; } }
+    }
     static uint U(byte[] b, int i) { return BitConverter.ToUInt32(b, i); }
     static byte[] Read(Stream f, byte[] head, Item t)
     {
         uint b = U(head, 32 + 8 * t.Index + 4) ^ Mask(t.Index, 1); long at = (long)(b >> 8) << 10; var h = Need(f, at, 32); var v = new uint[4]; for (int i = 0; i < 4; i++) v[i] = U(h, 4 * i) ^ T[E[i]];
-        if (((ulong)v[1] << 32 | v[0]) != t.Id) throw new Exception("항목 번호가 다릅니다."); var d = Need(f, at + 32, (int)v[2]); Crypt(d, v[0]); if (v[2] == v[3]) return d;
+        if (((ulong)v[1] << 32 | v[0]) != t.Id) throw new Exception("항목 번호가 다릅니다."); var d = Need(f, at + 32, (int)v[2]); Crypt(d, v[0]);
+        if (d.Length >= 16 && U(d, 0) == 0xE3F8EFE6) { t.Key = d.Take(8).ToArray(); Script(d, 16, U(d, 4)); return d.Skip(16).ToArray(); }
+        if (v[2] == v[3]) return d;
         var o = new MemoryStream(); using (var z = new DeflateStream(new MemoryStream(d, 2, d.Length - 6), CompressionMode.Decompress)) z.CopyTo(o); return o.ToArray();
     }
     static byte[] Entry(Item t, byte[] d)
     {
+        if (t.Key != null) { var x = new byte[16 + d.Length]; t.Key.CopyTo(x, 0); BitConverter.GetBytes(d.Length).CopyTo(x, 8); BitConverter.GetBytes(d.Length).CopyTo(x, 12); d.CopyTo(x, 16); Script(x, 16, U(t.Key, 4)); d = x; }
         int full = d.Length;
         if (t.Zip)
         {
@@ -206,7 +214,7 @@ class Win : Form
     }
     public Win()
     {
-        Text = "METAL GEAR SOLID V: THE PHANTOM PAIN 한국어 패치 1.0"; AutoScaleMode = AutoScaleMode.None; Font = new Font("맑은 고딕", 15f, FontStyle.Regular, GraphicsUnit.Pixel);
+        Text = "METAL GEAR SOLID V: THE PHANTOM PAIN 한국어 패치 1.1"; AutoScaleMode = AutoScaleMode.None; Font = new Font("맑은 고딕", 15f, FontStyle.Regular, GraphicsUnit.Pixel);
         ClientSize = new Size(660, 250); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         var a = new Label { Text = "게임 설치 폴더", Location = new Point(16, 14), AutoSize = true };
         path.SetBounds(16, 40, 540, 26); path.Text = Find(); browse.Text = "찾기..."; browse.SetBounds(564, 39, 80, 28);

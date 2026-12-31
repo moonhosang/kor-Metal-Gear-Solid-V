@@ -36,6 +36,31 @@ def jpform(k, jp):
     elif sorted(a) == sorted(b) and '[%s]' in k: k = '[%s]에서 ' + re.sub(r': \[%s\]|\[%s\]에서 ', '', k)
     assert FM(k) == b, (k, jp); return k
 def nl(k, src): return k.replace('⏎', '\r\n' if b'\r\n' in src or b'\n' not in src else '\n')
+RES = '/Assets/tpp/ui/GraphAsset/Common/data/'                                # chunk0.dat의 상주 UI 묶음. 글자 스타일마다 어느 글꼴로 그릴지 적은 표가 들어 있다
+def fontstyles(b):
+    """영문만 그려 둔 그림 글꼴(Font_KJP_*, Font_RodinProN)에 묶인 글자 스타일을 게임 글꼴(한글 있음)로 돌린다.
+    그림 글꼴에는 한글이 없어 게임오버, 미션 실패, 미션 크레딧, 장비 정보처럼 이 스타일을 쓰는 화면에서 글자가 통째로 사라진다.
+    게임의 아랍어용 표가 쓰는 방법 그대로 글꼴 파일과 그림 경로를 비운다. 숫자 전용(cmn-num)과 아랍어, 러시아어용 표는 두고, 크기는 바꾸지 않는다"""
+    import struct; o = bytearray(b); n, so = struct.unpack_from('<2I', b, 8); st = {}; p = so; E = {}; q = 32; c = 0; none = fox.strcode('') & 0xFFFFFFFFFFFF
+    while p + 12 <= len(b):
+        h, l = struct.unpack_from('<QI', b, p)
+        if not h: break
+        st[h] = b[p + 12:p + 12 + l].decode('latin1'); p += 12 + l
+    for _ in range(n):
+        ad, = struct.unpack_from('<Q', b, q + 10); cl, k = struct.unpack_from('<QH', b, q + 28); P = {}; r = q + 64
+        for _ in range(k): nm, ty, ct, cnt, vo, sz = struct.unpack_from('<Q2B3H', b, r); P[st[nm]] = (r + vo, cnt); r += sz
+        E[ad] = st[cl], P; q += struct.unpack_from('<I', b, q + 44)[0]
+    val = lambda P, k: st.get(struct.unpack_from('<Q', b, P[k][0])[0], '')
+    for cl, P in E.values():
+        if cl != 'UiFontGroupData' or val(P, 'name').endswith(('_ara', '_rus', '_rus_old')): continue
+        for a in struct.unpack_from('<%dQ' % P['fonts'][1], b, P['fonts'][0]):
+            F = E[a][1]
+            if not val(F, 'fontFile') or val(F, 'fontName').startswith('cmn-num'): continue
+            struct.pack_into('<Q', o, F['fontFile'][0], none); struct.pack_into('<Q', o, F['texturePath'][0], none); struct.pack_into('<f', o, F['textSpace'][0], 0.0); c += 1
+    return bytes(o), c
+# 게임은 자막 바이트를 현재 자막 언어에 따라 해석한다. 영어면 서유럽 문자로 읽어 한글이 깨지므로(자막 파일의 언어 표시를 바꿔도 같음), 게임 언어가 영어일 때 자막만 일본어 자리의 파일을 읽게 한다.
+# 시작 스크립트에 넣으면 그 뒤에 저장된 언어 설정이 덮어쓴다. 미션이나 체크포인트를 불러올 때마다 도는 TppMain.OnAllocate에 넣는다. 같은 스크립트가 data1.dat에도 있지만 업데이트인 0/00.dat 것이 쓰인다.
+LUA = {'0/00.dat': {0x18e10689e378c3f3: ('function e.OnAllocate(n)', 'function e.OnAllocate(n)if AssetConfiguration.GetDefaultCategory"Language"=="eng"then SubtitlesCommand.SetLanguage"jpn"end ')}}
 def one(n):
     t0 = time.time(); sub, byen, menu = pickle.load(open('build/tr.pkl', 'rb')); q = fox.Qar((BK if os.path.exists(BK + n) else G) + n); ty = {fox.extid('fpk'), fox.extid('fpkd')}; st = collections.Counter(); new = {}
     JA = {int(a): b for a, b in (l.rstrip('\n').split('\t') for l in open('work/ko_jaonly.tsv', encoding='utf-8'))}      # 영어판은 빈칸이고 일본어판에만 있는 대사
@@ -50,7 +75,7 @@ def one(n):
             st['자막'] += 1
             if k.count('$') != raw.count(b'$') and e: st['시각 바꿈'] += 1; tm = e[1]
             return nl(k, raw), tm
-        return foxw.subp_write(d, f, int(os.environ['SUBLANG']) if 'SUBLANG' in os.environ and d[1] == 1 else None)   # SUBLANG: 영어 자막 파일의 언어 표시를 바꿔 시험할 때
+        return foxw.subp_write(d, f)
     def dolng(d, nm):
         e = nm.replace('.jpn.', '.eng.'); isj = '.jpn.' in nm
         def f(k, t):
@@ -75,6 +100,15 @@ def one(n):
                     r = dolng(y, nm) if y[:4] == b'LANG' else dosub(y)
                     if r: F[nm] = r
             if F: new[i] = foxw.fpk_replace(d, F)
+    for h, (a, b) in LUA.get(n, {}).items():
+        i, = [i for i in range(q.n) if q.head(i)['hash'] == h]; d = q.data(q.head(i)); assert d.count(a.encode()) == 1; new[i] = d.replace(a.encode(), b.encode()); st['스크립트'] += 1
+    if n == 'chunk0.dat':
+        i = next(i for i in range(q.n) if q.head(i)['hash'] == 0xed52be0ae4bf5141); assert i not in new; d = q.data(q.head(i)); F = {}
+        for nm, y in fox.fpk(d, lambda m: m.startswith(RES) and m.endswith('_art.fox2'))[1]:
+            if y and nm.startswith(RES):
+                r, c = fontstyles(y)
+                if c: F[nm] = r; st['글자 스타일'] += c
+        new[i] = foxw.fpk_replace(d, F)
     h, t, s = foxw.qar_patch(q, new); pickle.dump(new, open('build/' + n.replace('/', '_') + '.new.pkl', 'wb')); pickle.dump((h, t, s), open('build/' + n.replace('/', '_') + '.pkl', 'wb')); print(n, '항목', len(new), f'덧붙임 {len(t)/1e6:.1f}MB', dict(st), round(time.time() - t0), '초', flush=True)
 if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[1] == 'one': one(sys.argv[2]); sys.exit()
